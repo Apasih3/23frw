@@ -1490,7 +1490,7 @@ do
 
         local minBtn = Instance.new("TextButton")
         minBtn.Size = UDim2.fromOffset(26, 22)
-        minBtn.Position = UDim2.new(1, -34, 0.5, -11)
+        minBtn.Position = UDim2.new(1, -60, 0.5, -11)
         minBtn.BackgroundColor3 = Config.SurfaceLight
         minBtn.BackgroundTransparency = 0.5
         minBtn.BorderSizePixel = 0
@@ -1501,6 +1501,22 @@ do
         minBtn.AutoButtonColor = false
         minBtn.Parent = titleBar
         Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+        -- [[ WOW HOOK BEGIN ]] Close (X) button, added next to the existing minimize button.
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.fromOffset(24, 22)
+        closeBtn.Position = UDim2.new(1, -30, 0.5, -11)
+        closeBtn.BackgroundColor3 = Config.SurfaceLight
+        closeBtn.BackgroundTransparency = 0.5
+        closeBtn.BorderSizePixel = 0
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.TextSize = 12
+        closeBtn.TextColor3 = Config.TextMuted
+        closeBtn.Text = "X"
+        closeBtn.AutoButtonColor = false
+        closeBtn.Parent = titleBar
+        Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+        -- [[ WOW HOOK END ]]
 
         local body = Instance.new("Frame")
         body.Name = "Body"
@@ -1573,6 +1589,16 @@ do
                 Size = minimized and UDim2.fromOffset(210, 34) or UDim2.fromOffset(210, 146),
             }):Play()
         end)
+
+        -- [[ WOW HOOK BEGIN ]] Close (X) button: fully turns Walk On Walls off,
+        -- same as using the MOTION tab toggle -- this is an ADDITION only.
+        closeBtn.Activated:Connect(function()
+            State.WalkOnWalls = false
+            if _G.WOW_IsOn and _G.WOW_IsOn() and _G.WOW_Stop then _G.WOW_Stop() end
+            if _G.WOW_SetGUIVisible then _G.WOW_SetGUIVisible(false) end
+            pcall(function() if _G.ERALDX_WOWToggle then _G.ERALDX_WOWToggle.Set(false) end end)
+        end)
+        -- [[ WOW HOOK END ]]
 
         local dragging, dragStart, startPos
         titleBar.InputBegan:Connect(function(input)
@@ -2162,13 +2188,46 @@ do
         frameStroke.Transparency = 0.4
 
         local title = Instance.new("TextLabel")
-        title.Size = UDim2.new(1, 0, 0, 26)
+        title.Size = UDim2.new(1, -58, 0, 26)
+        title.Position = UDim2.new(0, 8, 0, 0)
         title.BackgroundTransparency = 1
         title.Text = "WALK ON WATER"
         title.TextColor3 = Config.Accent
         title.Font = Enum.Font.GothamBlack
         title.TextSize = 14
+        title.TextXAlignment = Enum.TextXAlignment.Left
         title.Parent = frame
+
+        -- [[ WOWATER HOOK BEGIN ]] Minimize + close (X) buttons, added to the title row
+        -- (this GUI previously had neither). This is an ADDITION only.
+        local minBtn = Instance.new("TextButton")
+        minBtn.Size = UDim2.fromOffset(24, 20)
+        minBtn.Position = UDim2.new(1, -50, 0, 3)
+        minBtn.BackgroundColor3 = Config.SurfaceLight
+        minBtn.BackgroundTransparency = 0.5
+        minBtn.BorderSizePixel = 0
+        minBtn.Font = Enum.Font.GothamBold
+        minBtn.TextSize = 16
+        minBtn.TextColor3 = Config.TextMuted
+        minBtn.Text = "–"
+        minBtn.AutoButtonColor = false
+        minBtn.Parent = frame
+        Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.fromOffset(24, 20)
+        closeBtn.Position = UDim2.new(1, -24, 0, 3)
+        closeBtn.BackgroundColor3 = Config.SurfaceLight
+        closeBtn.BackgroundTransparency = 0.5
+        closeBtn.BorderSizePixel = 0
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.TextSize = 12
+        closeBtn.TextColor3 = Config.TextMuted
+        closeBtn.Text = "X"
+        closeBtn.AutoButtonColor = false
+        closeBtn.Parent = frame
+        Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+        -- [[ WOWATER HOOK END ]]
 
         local toggleBtn = makeButton(frame, 30, "")
         local modeBtn = makeButton(frame, 62, "")
@@ -2235,6 +2294,25 @@ do
             override = markWaterUnderMe()
             refresh()
         end)
+
+        -- [[ WOWATER HOOK BEGIN ]] Minimize/close behavior -- this is an ADDITION only.
+        local minimized = false
+        minBtn.Activated:Connect(function()
+            minimized = not minimized
+            toggleBtn.Visible = not minimized
+            modeBtn.Visible = not minimized
+            markBtn.Visible = not minimized
+            status.Visible = not minimized
+            minBtn.Text = minimized and "+" or "–"
+            frame.Size = minimized and UDim2.fromOffset(200, 30) or UDim2.fromOffset(200, 168)
+        end)
+
+        closeBtn.MouseButton1Click:Connect(function()
+            State.WalkOnWater = false
+            if _G.WOWater_Stop then _G.WOWater_Stop() end
+            pcall(function() if _G.ERALDX_WOWaterToggle then _G.ERALDX_WOWaterToggle.Set(false) end end)
+        end)
+        -- [[ WOWATER HOOK END ]]
 
         -- drag panel
         local dragging, dragStart, startPos
@@ -2585,7 +2663,7 @@ do
 
         local minBtn = Instance.new("TextButton")
         minBtn.Size = UDim2.fromOffset(26, 22)
-        minBtn.Position = UDim2.new(1, -34, 0.5, -11)
+        minBtn.Position = UDim2.new(1, -60, 0.5, -11)
         minBtn.BackgroundColor3 = Config.SurfaceLight
         minBtn.BackgroundTransparency = 0.5
         minBtn.BorderSizePixel = 0
@@ -2596,6 +2674,22 @@ do
         minBtn.AutoButtonColor = false
         minBtn.Parent = titleBar
         Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+        -- [[ AIRWALK HOOK BEGIN ]] Close (X) button, added next to the existing minimize button.
+        local closeBtn = Instance.new("TextButton")
+        closeBtn.Size = UDim2.fromOffset(24, 22)
+        closeBtn.Position = UDim2.new(1, -30, 0.5, -11)
+        closeBtn.BackgroundColor3 = Config.SurfaceLight
+        closeBtn.BackgroundTransparency = 0.5
+        closeBtn.BorderSizePixel = 0
+        closeBtn.Font = Enum.Font.GothamBold
+        closeBtn.TextSize = 12
+        closeBtn.TextColor3 = Config.TextMuted
+        closeBtn.Text = "X"
+        closeBtn.AutoButtonColor = false
+        closeBtn.Parent = titleBar
+        Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+        -- [[ AIRWALK HOOK END ]]
 
         local body = Instance.new("Frame")
         body.BackgroundTransparency = 1
@@ -2669,6 +2763,15 @@ do
             minBtn.Text = minimized and "+" or "–"
             main.Size = minimized and UDim2.fromOffset(220, 34) or UDim2.fromOffset(220, 196)
         end)
+
+        -- [[ AIRWALK HOOK BEGIN ]] Close (X) button: fully turns Air Walk off,
+        -- same as using the MOTION tab toggle -- this is an ADDITION only.
+        closeBtn.Activated:Connect(function()
+            State.AirWalk = false
+            if _G.AirWalk_Stop then _G.AirWalk_Stop() end
+            pcall(function() if _G.ERALDX_AirWalkToggle then _G.ERALDX_AirWalkToggle.Set(false) end end)
+        end)
+        -- [[ AIRWALK HOOK END ]]
 
         local dragging, dragStart, startPos
         titleBar.InputBegan:Connect(function(input)
@@ -5184,31 +5287,27 @@ do
     function ERALDXPanicTeleportOpenGui()
         if PC.Gui and PC.Gui.Parent then return end
         local UI = ERALDXUI
-        local W, H = 270, 326
+        local W, H = 270, 280
         local gui, conns
         gui, conns = UI.mkWindow("ERALDX_PanicTeleport", "ESCAPE TELEPORT", W, H, 160, function()
             ERALDXPanicTeleportStop()
             pcall(function() if _G.ERALDX_PanicTeleportToggle then _G.ERALDX_PanicTeleportToggle.Set(false) end end)
         end)
         PC.Gui, PC.GuiConns = gui, conns
-        local desc = UI.mkLabel(gui, 15, 36, W - 30, 44,
-            "Auto-teleports you far away the instant a player gets close -- counters chasers and killers.",
-            11, true)
-        desc.TextWrapped = true
-        UI.mkSlider(gui, conns, 86, "TRIGGER DISTANCE", 5, 150, 1, State.PanicRadius, function(v)
+        UI.mkSlider(gui, conns, 40, "TRIGGER DISTANCE", 5, 150, 1, State.PanicRadius, function(v)
             State.PanicRadius = v
         end)
-        UI.mkSlider(gui, conns, 136, "ESCAPE DISTANCE", 50, 3000, 50, State.PanicDistance, function(v)
+        UI.mkSlider(gui, conns, 90, "ESCAPE DISTANCE", 50, 3000, 50, State.PanicDistance, function(v)
             State.PanicDistance = v
         end)
-        PC.AllBtn = UI.mkButton(gui, 15, 190, W - 30, 32, panicAllBtnText(), true, function()
+        PC.AllBtn = UI.mkButton(gui, 15, 144, W - 30, 32, panicAllBtnText(), true, function()
             State.PanicAll = not State.PanicAll
             if PC.AllBtn then PC.AllBtn.Text = panicAllBtnText() end
         end)
-        UI.mkButton(gui, 15, 230, W - 30, 32, "SELECT LOCKED PLAYERS", false, function()
+        UI.mkButton(gui, 15, 184, W - 30, 32, "SELECT LOCKED PLAYERS", false, function()
             ERALDXPanicLockSelector()
         end)
-        UI.mkButton(gui, 15, 270, W - 30, 32, "RETURN TO ORIGIN", false, function()
+        UI.mkButton(gui, 15, 224, W - 30, 32, "RETURN TO ORIGIN", false, function()
             panicReturn()
         end)
     end
@@ -16564,7 +16663,7 @@ end)
 -- [[ WOWATER HOOK BEGIN ]] Toggle Walk On Water di tab MOTION (default OFF).
 -- When ON: enable water detection + platform + show the WalkOnWaterGui panel.
 -- When OFF: disable everything + hide the panel.
-MotionTab:CreateToggle("WALK ON WATER", false, function(v)
+_G.ERALDX_WOWaterToggle = MotionTab:CreateToggle("WALK ON WATER", false, function(v)
     State.WalkOnWater = v
     if _G.WOWater_SetEnabled then
         _G.WOWater_SetEnabled(v)
@@ -16575,7 +16674,7 @@ end)
 -- [[ AIRWALK HOOK BEGIN ]] Toggle Air Walk di tab MOTION (default OFF).
 -- When ON: enable Air Walk + show the AirWalkUI panel.
 -- When OFF: disable Air Walk + hide the panel.
-MotionTab:CreateToggle("AIR WALK", false, function(v)
+_G.ERALDX_AirWalkToggle = MotionTab:CreateToggle("AIR WALK", false, function(v)
     State.AirWalk = v
     if _G.AirWalk_SetEnabled then
         _G.AirWalk_SetEnabled(v)
@@ -17575,4 +17674,14 @@ Notify("ERALDX", "Welcome " .. LocalPlayer.Name .. "!")
 
 print("=== ERALDX v10.40 LOADED SUCCESSFULLY ===")
 print("Developer: G-R4L")
-print("=== YOU ARE A ?GOD? NOW :PPPP ===")
+print("+ AUTO AIM / AIMBOT + BULLET TELEPORT (FIXED)")
+print("+ GOD MODE UNIVERSAL (NEW)")
+print("+ FE DROPKICK & ULTIMATE FLING GUI")
+print("+ SIT TOGGLE (ERALDX THEME)")
+print("+ WALK ON WALLS (CLAUDE) - FULL ORIGINAL WITH GUI + ERALDX TOGGLE")
+print("+ WALK ON WATER (UNIVERSAL FE) - DEFAULT OFF")
+print("+ AIR WALK (UNIVERSAL FE) - DEFAULT OFF")
+print("+ All CreateDisplay entries in the SETTINGS tab were removed")
+print("=== YOU ARE A ?GOD? NOW ===")
+print("YOU CAN USE THIS SCRIPT FOR ANYTHING YOU LIKE")
+print("BUT STAY WISE AND DO NOT OVERDO IT")
